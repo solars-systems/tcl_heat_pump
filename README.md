@@ -4,7 +4,7 @@
   <img src="logo.png" alt="TCL Heat Pump" width="450">
 </p>
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/default)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![GitHub Release](https://img.shields.io/github/v/release/solars-systems/tcl_heat_pump)](https://github.com/solars-systems/tcl_heat_pump/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -92,15 +92,13 @@ The integration digitizes the complete table from the official TCL ATW R290 manu
 ## Installation via HACS
 
 1. Make sure [HACS](https://hacs.xyz/) is installed in your Home Assistant instance.
-2. In HACS, open the three-dot menu in the upper right corner and select **Custom repositories**.
-3. Add the repository URL:
-   ```text
-   https://github.com/solars-systems/tcl_heat_pump
-   ```
-   * **Category / Type**: `Integration`
-4. Click **Add**, find **TCL Heat Pump** in the list, and click **Download**.
+2. In Home Assistant, navigate to **HACS** > **Integrations**.
+3. Click the **+ Explore & Download Repositories** button (or search bar) and search for **TCL Heat Pump**.
+4. Select **TCL Heat Pump** and click **Download this repository with HACS**.
 5. Restart Home Assistant.
 6. Go to **Settings > Devices & Services > Add Integration**, search for **TCL Heat Pump**, and enter your TCL Home account credentials.
+
+*(Note: For development or testing custom forks, you can also add `https://github.com/solars-systems/tcl_heat_pump` as a Custom repository with category `Integration`)*.
 
 ---
 
@@ -137,7 +135,7 @@ Special thanks to [@nemesa](https://github.com/nemesa) for creating the initial 
   - **Curbe Temperatură Joasă (Pardoseală)**: Curbele 1 – 8 (plaje tur între 24°C și 38°C) + Curba 9 (Inginerie)
   - **Curbe Temperatură Înaltă (Radiatoare / Calorifere)**: Curbele 1 – 8 (plaje tur între 35°C și 55°C) + Curba 9 (Inginerie)
 * **Slider Numeric Curbă Încălzire (`htWthCtl1`)**: Reglaj direct numeric (1 – 18).
-* **Slider Numeric Curbă Răcire (`clWthCtl1`)**: Reglaj direct curbe de răcire (0 – 8).
+* **Slider Numeric Curbă Răcire (`clWthCtl1`)**: Reglaj direct curbe de răcire (1 – 8).
 
 ### 📊 Senzori și Telemetrie în Timp Real
 * **Senzor Inteligent Curbă Climatică (`sensor.atw_heating_curve_1`)**: Afișează numele curbei active și expune ca atribute întregul set de date termice (`curve_points`), tipul emițătorului și temperatura calculată pe tur.
@@ -188,16 +186,14 @@ Conform manualului oficial TCL ATW R290:
 
 ## Instalare prin HACS
 
-1. Asigură-te că ai [HACS](https://hacs.xyz/) instalat în Home Assistant.
-2. În HACS, deschide meniul din colțul din dreapta-sus (trei puncte) și alege **Custom repositories** (Depozite personalizate).
-3. Adaugă URL-ul depozitului:
-   ```text
-   https://github.com/solars-systems/tcl_heat_pump
-   ```
-   * **Categorie / Type**: `Integration`
-4. Apasă pe **Add**, găsește **TCL Heat Pump** în listă și apasă **Download**.
+1. Asigură-te că ai [HACS](https://hacs.xyz/) instalat în instanța ta de Home Assistant.
+2. În Home Assistant, mergi la **HACS** > **Integrări**.
+3. Apasă pe butonul **+ Explorează și descarcă depozite** (Explore & Download Repositories) și caută **TCL Heat Pump**.
+4. Selectează **TCL Heat Pump** și apasă pe **Descarcă** (Download).
 5. Repornește Home Assistant.
 6. Mergi la **Setări > Dispozitive și servicii > Adaugă integrare**, caută **TCL Heat Pump** și introdu datele contului TCL Home.
+
+*(Notă: Pentru testarea versiunilor de dezvoltare sau fork-uri, poți adăuga în continuare depozitul manual din Custom repositories cu URL-ul `https://github.com/solars-systems/tcl_heat_pump` și categoria `Integration`)*.
 
 ---
 

@@ -103,6 +103,7 @@ class DeviceFeatureEnum(StrEnum):
     DIAGNOSIC_ERROR_CODES = "diagnosic.error.codes"
     BUTTON_SELF_CLEAN = "button.selfClean"
     CLIMATE = "climate"
+    CLIMATE_ATW_ZONE1 = "climate.atw.zone1"
     HUMIDIFIER = "humidifier"
     LIGHT_AMBIENT = "ambientLight"
     INTERNAL_IS_AC = "internal.is.ac"
@@ -567,6 +568,7 @@ def getSupportedFeatures(
                     DeviceFeatureEnum.SENSOR_ATW_ESTIMATED_RETURN_WATER_TEMP_1,
                     DeviceFeatureEnum.SENSOR_ATW_WATER_TEMP_RETURN_1,
                     DeviceFeatureEnum.SENSOR_ATW_ROOM_TEMP_RETURN_1,
+                    DeviceFeatureEnum.CLIMATE_ATW_ZONE1,
                 ]
                 if has_power_consumption_data:
                     features.append(DeviceFeatureEnum.SENSOR_POWER_CONSUMPTION_DAILY)

@@ -1,6 +1,6 @@
 # Integrare TCL Heat Pump pentru Home Assistant
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/default)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![GitHub Release](https://img.shields.io/github/v/release/solars-systems/tcl_heat_pump)](https://github.com/solars-systems/tcl_heat_pump/releases)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
@@ -85,16 +85,14 @@ Conform manualului oficial TCL ATW R290:
 
 ## Instalare prin HACS
 
-1. Asigură-te că ai [HACS](https://hacs.xyz/) instalat în Home Assistant.
-2. În HACS, deschide meniul din colțul din dreapta-sus (trei puncte) și alege **Custom repositories** (Depozite personalizate).
-3. Adaugă URL-ul depozitului:
-   ```text
-   https://github.com/solars-systems/tcl_heat_pump
-   ```
-   * **Categorie / Type**: `Integration`
-4. Apasă pe **Add**, găsește **TCL Heat Pump** în listă și apasă **Download**.
+1. Asigură-te că ai [HACS](https://hacs.xyz/) instalat în instanța ta de Home Assistant.
+2. În Home Assistant, mergi la **HACS** > **Integrări**.
+3. Apasă pe butonul **+ Explorează și descarcă depozite** (Explore & Download Repositories) și caută **TCL Heat Pump**.
+4. Selectează **TCL Heat Pump** și apasă pe **Descarcă** (Download).
 5. Repornește Home Assistant.
 6. Mergi la **Setări > Dispozitive și servicii > Adaugă integrare**, caută **TCL Heat Pump** și introdu datele contului TCL Home.
+
+*(Notă: Pentru testarea versiunilor de dezvoltare sau fork-uri, poți adăuga în continuare depozitul manual din Custom repositories cu URL-ul `https://github.com/solars-systems/tcl_heat_pump` și categoria `Integration`)*.
 
 ---
 
