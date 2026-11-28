@@ -455,20 +455,20 @@ class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
     def current_temperature(self) -> float | None:
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
         if self.device and self.device.data:
-            ref_temp = getattr(self.device.data, "temp_room_reference_z1", 0)
-            if ref_temp > 0:
-                return float(ref_temp)
             cur_temp = getattr(self.device.data, "current_temperature", 0)
             if cur_temp > 0:
                 return float(cur_temp)
+            ref_temp = getattr(self.device.data, "temp_room_reference_z1", 0)
+            if ref_temp > 0:
+                return float(ref_temp)
         return None
 
     @property
     def target_temperature(self) -> float | None:
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
         if self.device and self.device.data:
-            return float(getattr(self.device.data, "target_temp_room_z1", 20.0))
-        return 20.0
+            return float(getattr(self.device.data, "target_temp_room_z1", 24.0))
+        return 24.0
 
     @property
     def hvac_mode(self) -> HVACMode:
