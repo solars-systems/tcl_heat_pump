@@ -49,6 +49,14 @@ class DesiredStateHandlerForNumber:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
                     self.device.device_id, {"htWtTWd1": int(value)}
                 )
+            case DeviceFeatureEnum.NUMBER_ATW_HEAT_RADIATOR_Z1_TARGET:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"htWtTRr1": int(value)}
+                )
+            case DeviceFeatureEnum.NUMBER_ATW_HEAT_UNDERFLOOR_Z1_TARGET:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"htWtTGd1": int(value)}
+                )
             case DeviceFeatureEnum.NUMBER_ATW_ROOM_Z1_TARGET:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
                     self.device.device_id, {"htEvTGd1": int(value)}
@@ -272,7 +280,7 @@ async def async_setup_entry(
                 coordinator=coordinator,
                 device=device,
                 deviceFeature=DeviceFeatureEnum.NUMBER_ATW_HEAT_Z1_TARGET,
-                name="Set Heating Water Temp Zone 1",
+                name="Set Fan Coil Water Temp Zone 1",
                 type="SetATWHeatZ1Target",
                 available_fn=lambda device: True,
                 current_value_fn=lambda device: int(device.data.target_temp_heat_z1),
@@ -281,6 +289,38 @@ async def async_setup_entry(
             z1_handler._attr_native_max_value = 65
             z1_handler._attr_native_step = 1
             customEntities.append(z1_handler)
+
+        if DeviceFeatureEnum.NUMBER_ATW_HEAT_RADIATOR_Z1_TARGET in device.supported_features:
+            rad_handler = TemperatureHandler(
+                hass=hass,
+                coordinator=coordinator,
+                device=device,
+                deviceFeature=DeviceFeatureEnum.NUMBER_ATW_HEAT_RADIATOR_Z1_TARGET,
+                name="Set Radiator Water Temp Zone 1",
+                type="SetATWHeatRadiatorZ1Target",
+                available_fn=lambda device: True,
+                current_value_fn=lambda device: int(device.data.target_temp_heat_radiator_z1),
+            )
+            rad_handler._attr_native_min_value = 20
+            rad_handler._attr_native_max_value = 65
+            rad_handler._attr_native_step = 1
+            customEntities.append(rad_handler)
+
+        if DeviceFeatureEnum.NUMBER_ATW_HEAT_UNDERFLOOR_Z1_TARGET in device.supported_features:
+            uf_handler = TemperatureHandler(
+                hass=hass,
+                coordinator=coordinator,
+                device=device,
+                deviceFeature=DeviceFeatureEnum.NUMBER_ATW_HEAT_UNDERFLOOR_Z1_TARGET,
+                name="Set Underfloor Water Temp Zone 1",
+                type="SetATWHeatUnderfloorZ1Target",
+                available_fn=lambda device: True,
+                current_value_fn=lambda device: int(device.data.target_temp_heat_underfloor_z1),
+            )
+            uf_handler._attr_native_min_value = 20
+            uf_handler._attr_native_max_value = 55
+            uf_handler._attr_native_step = 1
+            customEntities.append(uf_handler)
 
         if DeviceFeatureEnum.NUMBER_ATW_ROOM_Z1_TARGET in device.supported_features:
             room_handler = TemperatureHandler(
@@ -324,8 +364,8 @@ async def async_setup_entry(
                     name="Heating Weather Curve Zone 1",
                     type="SetATWHeatingCurve1",
                     current_value_fn=lambda device: int(device.data.heating_curve_1),
-                    min_val=1,
-                    max_val=18,
+                    min_val=0,
+                    max_val=17,
                 )
             )
 
@@ -339,7 +379,7 @@ async def async_setup_entry(
                     name="Cooling Weather Curve Zone 1",
                     type="SetATWCoolingCurve1",
                     current_value_fn=lambda device: int(device.data.cooling_curve_1),
-                    min_val=1,
+                    min_val=0,
                     max_val=8,
                 )
             )

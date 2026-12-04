@@ -40,17 +40,32 @@ from .weather_curves import (
 _LOGGER = logging.getLogger(__name__)
 
 
-ATW_WORK_MODE_OPTIONS = ["Auto", "Heat", "Cool"]
+ATW_WORK_MODE_OPTIONS = ["Heat", "Cool", "Auto"]
 ATW_WORK_MODE_MAP = {
-    0: "Auto",
+    0: "Cool",
     1: "Heat",
-    2: "Cool",
+    2: "Auto",
 }
 ATW_WORK_MODE_REVERSE_MAP = {
-    "Auto": 0,
+    "Cool": 0,
     "Heat": 1,
-    "Cool": 2,
+    "Auto": 2,
 }
+
+ATW_SILENT_LEVEL_OPTIONS = ["Level 1", "Level 2"]
+
+
+def get_atw_silent_level_name(index: int) -> str:
+    if 0 <= index < len(ATW_SILENT_LEVEL_OPTIONS):
+        return ATW_SILENT_LEVEL_OPTIONS[index]
+    return ATW_SILENT_LEVEL_OPTIONS[0]
+
+
+def get_atw_silent_level_index(name: str) -> int:
+    try:
+        return ATW_SILENT_LEVEL_OPTIONS.index(name)
+    except ValueError:
+        return 0
 
 
 ATW_ECO_MODE_OPTIONS = ["Standard", "ECO", "Turbo", "Auto"]
@@ -135,6 +150,8 @@ class DesiredStateHandlerForSelect:
                 return await self.SELECT_ATW_ECO_MODE(value=value)
             case DeviceFeatureEnum.SELECT_ATW_WORK_MODE:
                 return await self.SELECT_ATW_WORK_MODE(value=value)
+            case DeviceFeatureEnum.SELECT_ATW_SILENT_LEVEL:
+                return await self.SELECT_ATW_SILENT_LEVEL(value=value)
 
     def current_state(self) -> str:
         match self.deviceFeature:
@@ -223,15 +240,19 @@ class DesiredStateHandlerForSelect:
                 return getAirPurifierWorkMode(self.device.data.work_mode)
             case DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_1:
                 return get_heating_curve_name(
-                    getattr(self.device.data, "heating_curve_1", 1)
+                    getattr(self.device.data, "heating_curve_1", 0)
                 )
             case DeviceFeatureEnum.SELECT_ATW_ECO_MODE:
                 return get_atw_eco_mode_name(
                     getattr(self.device.data, "eco_mode", 0)
                 )
             case DeviceFeatureEnum.SELECT_ATW_WORK_MODE:
-                work_mode = getattr(self.device.data, "work_mode", 0)
-                return ATW_WORK_MODE_MAP.get(work_mode, "Auto")
+                work_mode = getattr(self.device.data, "work_mode", 1)
+                return ATW_WORK_MODE_MAP.get(work_mode, "Heat")
+            case DeviceFeatureEnum.SELECT_ATW_SILENT_LEVEL:
+                return get_atw_silent_level_name(
+                    getattr(self.device.data, "mute_level", 0)
+                )
 
     def options_values(self) -> str:
         match self.deviceFeature:
@@ -278,6 +299,8 @@ class DesiredStateHandlerForSelect:
                 return ATW_ECO_MODE_OPTIONS
             case DeviceFeatureEnum.SELECT_ATW_WORK_MODE:
                 return ATW_WORK_MODE_OPTIONS
+            case DeviceFeatureEnum.SELECT_ATW_SILENT_LEVEL:
+                return ATW_SILENT_LEVEL_OPTIONS
 
     async def SELECT_ATW_HEATING_CURVE_1(self, value: str):
         curve_idx = get_heating_curve_index(value)
@@ -292,9 +315,15 @@ class DesiredStateHandlerForSelect:
         )
 
     async def SELECT_ATW_WORK_MODE(self, value: str):
-        mode_val = ATW_WORK_MODE_REVERSE_MAP.get(value, 0)
+        mode_val = ATW_WORK_MODE_REVERSE_MAP.get(value, 1)
         return await self.coordinator.get_aws_iot().async_set_desired_state(
             self.device.device_id, {"workMode": mode_val}
+        )
+
+    async def SELECT_ATW_SILENT_LEVEL(self, value: str):
+        level_val = get_atw_silent_level_index(value)
+        return await self.coordinator.get_aws_iot().async_set_desired_state(
+            self.device.device_id, {"muteLevel": level_val}
         )
 
     async def SELECT_SLEEP_MODE(self, value: SleepModeEnum):
@@ -1317,10 +1346,22 @@ async def async_setup_entry(
                     type="ATWWorkMode",
                     name="Operating Mode",
                     icon_fn=lambda device: (
-                        "mdi:fire" if device and device.data and getattr(device.data, "work_mode", 0) == 1
-                        else "mdi:snowflake" if device and device.data and getattr(device.data, "work_mode", 0) == 2
+                        "mdi:fire" if device and device.data and getattr(device.data, "work_mode", 1) == 1
+                        else "mdi:snowflake" if device and device.data and getattr(device.data, "work_mode", 1) == 0
                         else "mdi:refresh-auto"
                     ),
+                )
+            )
+        if DeviceFeatureEnum.SELECT_ATW_SILENT_LEVEL in device.supported_features:
+            switches.append(
+                SelectHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.SELECT_ATW_SILENT_LEVEL,
+                    type="ATWSilentLevel",
+                    name="Silent Mode Level",
+                    icon_fn=lambda device: "mdi:volume-low",
                 )
             )
 

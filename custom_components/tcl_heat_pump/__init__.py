@@ -109,9 +109,10 @@ async def async_setup_entry(
         storage_data = await store_rn_prode_data(hass, device_id, probe_result)
         
         power_consumption_init_done= safe_get_value(storage_data, "non_user_config.power_consumption.init_done", False)
+        power_consumption_enabled = safe_get_value(storage_data, "non_user_config.power_consumption.enabled", False)
         if configData.verbose_setup_logging:
-            _LOGGER.info("_init_.power_consumption_init_done - %s",power_consumption_init_done)
-        if not power_consumption_init_done:
+            _LOGGER.info("_init_.power_consumption_init_done - %s (enabled=%s)", power_consumption_init_done, power_consumption_enabled)
+        if not power_consumption_init_done or not power_consumption_enabled:
             response = await aws_iot.get_last_two_today_energy_consumption(device_id)
             if configData.verbose_setup_logging:
                 _LOGGER.info("_init_.power_consumption check - %s",response.message)
@@ -123,9 +124,10 @@ async def async_setup_entry(
             
         
         work_time_init_done= safe_get_value(storage_data, "non_user_config.work_time.init_done", False)
+        work_time_enabled = safe_get_value(storage_data, "non_user_config.work_time.enabled", False)
         if configData.verbose_setup_logging:
-            _LOGGER.info("_init_.work_time_init_done - %s",work_time_init_done)
-        if not work_time_init_done:
+            _LOGGER.info("_init_.work_time_init_done - %s (enabled=%s)", work_time_init_done, work_time_enabled)
+        if not work_time_init_done or not work_time_enabled:
             response = await aws_iot.get_last_two_today_work_time(device_id)
             if configData.verbose_setup_logging:
                 _LOGGER.info("_init_.work_time_data_enabled check - %s",response.message)

@@ -27,13 +27,24 @@ class TCL_ATW_HeatPump_DeviceData:
         self.eco_timer = int(try_get_value(delta, aws_thing_state, "ECOTmSw", 0))
         self.ptc = int(try_get_value(delta, aws_thing_state, "PTC", 0))
         self.weather_control_sw_1 = int(try_get_value(delta, aws_thing_state, "wthCtlSw1", 0))
-        self.heating_curve_1 = int(try_get_value(delta, aws_thing_state, "htWthCtl1", 1))
+        self.heating_curve_1 = int(try_get_value(delta, aws_thing_state, "htWthCtl1", 0))
         self.cooling_curve_1 = int(try_get_value(delta, aws_thing_state, "clWthCtl1", 0))
         self.target_temp_curve_z1 = float(try_get_value(delta, aws_thing_state, "htWtTGd1", 0))
         self.temp_water_flow_z1 = float(try_get_value(delta, aws_thing_state, "htWtTRr1", 0))
         self.temp_water_return_z1 = self.temp_water_flow_z1
+        self.target_temp_heat_fancoil_z1 = self.target_temp_heat_z1
+        self.target_temp_heat_underfloor_z1 = self.target_temp_curve_z1
+        self.target_temp_heat_radiator_z1 = self.temp_water_flow_z1
         self.temp_room_reference_z1 = float(try_get_value(delta, aws_thing_state, "htEvTRr1", 0))
         self.temp_room_return_z1 = self.temp_room_reference_z1
+        self.mute_status = int(try_get_value(delta, aws_thing_state, "muteStatus", 0))
+        self.mute_level = int(try_get_value(delta, aws_thing_state, "muteLevel", 0))
+        self.mute_timer_1 = int(try_get_value(delta, aws_thing_state, "muteTmSw1", 0))
+        self.mute_timer_1_start = int(try_get_value(delta, aws_thing_state, "muteTmSt1", 0))
+        self.mute_timer_1_end = int(try_get_value(delta, aws_thing_state, "muteTmEd1", 0))
+        self.mute_timer_2 = int(try_get_value(delta, aws_thing_state, "muteTmSw2", 0))
+        self.mute_timer_2_start = int(try_get_value(delta, aws_thing_state, "muteTmSt2", 0))
+        self.mute_timer_2_end = int(try_get_value(delta, aws_thing_state, "muteTmEd2", 0))
 
     device_id: str
     pwr_sw_1: int
@@ -58,8 +69,19 @@ class TCL_ATW_HeatPump_DeviceData:
     target_temp_curve_z1: float
     temp_water_flow_z1: float
     temp_water_return_z1: float
+    target_temp_heat_fancoil_z1: float
+    target_temp_heat_underfloor_z1: float
+    target_temp_heat_radiator_z1: float
     temp_room_reference_z1: float
     temp_room_return_z1: float
+    mute_status: int
+    mute_level: int
+    mute_timer_1: int
+    mute_timer_1_start: int
+    mute_timer_1_end: int
+    mute_timer_2: int
+    mute_timer_2_start: int
+    mute_timer_2_end: int
 
 
 async def get_stored_atw_heat_pump_data(

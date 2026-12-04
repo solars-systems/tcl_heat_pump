@@ -477,12 +477,12 @@ class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
             return HVACMode.OFF
         if getattr(self.device.data, "pwr_sw_1", 0) == 0:
             return HVACMode.OFF
-        work_mode = getattr(self.device.data, "work_mode", 0)
+        work_mode = getattr(self.device.data, "work_mode", 1)
         if work_mode == 1:
             return HVACMode.HEAT
-        elif work_mode == 2:
-            return HVACMode.COOL
         elif work_mode == 0:
+            return HVACMode.COOL
+        elif work_mode == 2:
             return HVACMode.AUTO
         return HVACMode.HEAT
 
@@ -497,10 +497,10 @@ class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
             return HVACAction.OFF
         if getattr(self.device.data, "pwr_sw_1", 0) == 0:
             return HVACAction.OFF
-        work_mode = getattr(self.device.data, "work_mode", 0)
+        work_mode = getattr(self.device.data, "work_mode", 1)
         if work_mode == 1:
             return HVACAction.HEATING
-        elif work_mode == 2:
+        elif work_mode == 0:
             return HVACAction.COOLING
         return HVACAction.IDLE
 
@@ -523,10 +523,10 @@ class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
             desired_state["workMode"] = 1
         elif hvac_mode == HVACMode.COOL:
             desired_state["pwrSw1"] = 1
-            desired_state["workMode"] = 2
+            desired_state["workMode"] = 0
         elif hvac_mode == HVACMode.AUTO:
             desired_state["pwrSw1"] = 1
-            desired_state["workMode"] = 0
+            desired_state["workMode"] = 2
 
         await self.coordinator.get_aws_iot().async_set_desired_state(
             self.device.device_id, desired_state

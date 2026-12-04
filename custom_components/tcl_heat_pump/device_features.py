@@ -48,7 +48,13 @@ class DeviceFeatureEnum(StrEnum):
     SELECT_ATW_WORK_MODE = "select.atw.work_mode"
     SWITCH_ATW_ECO_TIMER = "switch.atw.eco_timer"
     SWITCH_ATW_PTC = "switch.atw.ptc"
+    SWITCH_ATW_SILENT_MODE = "switch.atw.silent_mode"
+    SELECT_ATW_SILENT_LEVEL = "select.atw.silent_level"
+    SWITCH_ATW_SILENT_TIMER_1 = "switch.atw.silent_timer_1"
+    SWITCH_ATW_SILENT_TIMER_2 = "switch.atw.silent_timer_2"
     NUMBER_ATW_HEAT_Z1_TARGET = "number.atw.heat_z1_target"
+    NUMBER_ATW_HEAT_RADIATOR_Z1_TARGET = "number.atw.heat_radiator_z1_target"
+    NUMBER_ATW_HEAT_UNDERFLOOR_Z1_TARGET = "number.atw.heat_underfloor_z1_target"
     NUMBER_ATW_ROOM_Z1_TARGET = "number.atw.room_z1_target"
     NUMBER_ATW_DHW_TARGET = "number.atw.dhw_target"
     SENSOR_ATW_ROOM_Z1_TARGET = "sensor.atw.room_z1_target"
@@ -556,6 +562,8 @@ def getSupportedFeatures(
                     DeviceFeatureEnum.SWITCH_ATW_PTC,
                     DeviceFeatureEnum.SWITCH_ATW_WEATHER_CONTROL_1,
                     DeviceFeatureEnum.NUMBER_ATW_HEAT_Z1_TARGET,
+                    DeviceFeatureEnum.NUMBER_ATW_HEAT_RADIATOR_Z1_TARGET,
+                    DeviceFeatureEnum.NUMBER_ATW_HEAT_UNDERFLOOR_Z1_TARGET,
                     DeviceFeatureEnum.NUMBER_ATW_ROOM_Z1_TARGET,
                     DeviceFeatureEnum.NUMBER_ATW_DHW_TARGET,
                     DeviceFeatureEnum.NUMBER_ATW_HEATING_CURVE_1,
@@ -565,11 +573,17 @@ def getSupportedFeatures(
                     DeviceFeatureEnum.SENSOR_ATW_COOLING_CURVE_1,
                     DeviceFeatureEnum.SENSOR_ATW_CURVE_TARGET_WATER_TEMP_1,
                     DeviceFeatureEnum.SENSOR_ATW_WATER_TEMP_FLOW_1,
-                    DeviceFeatureEnum.SENSOR_ATW_ESTIMATED_RETURN_WATER_TEMP_1,
-                    DeviceFeatureEnum.SENSOR_ATW_WATER_TEMP_RETURN_1,
                     DeviceFeatureEnum.SENSOR_ATW_ROOM_TEMP_RETURN_1,
                     DeviceFeatureEnum.CLIMATE_ATW_ZONE1,
                 ]
+                if has_property(aws_thing_state_reported, "muteStatus"):
+                    features.append(DeviceFeatureEnum.SWITCH_ATW_SILENT_MODE)
+                if has_property(aws_thing_state_reported, "muteLevel"):
+                    features.append(DeviceFeatureEnum.SELECT_ATW_SILENT_LEVEL)
+                if has_property(aws_thing_state_reported, "muteTmSw1"):
+                    features.append(DeviceFeatureEnum.SWITCH_ATW_SILENT_TIMER_1)
+                if has_property(aws_thing_state_reported, "muteTmSw2"):
+                    features.append(DeviceFeatureEnum.SWITCH_ATW_SILENT_TIMER_2)
                 if has_power_consumption_data:
                     features.append(DeviceFeatureEnum.SENSOR_POWER_CONSUMPTION_DAILY)
                 if has_work_time_data:

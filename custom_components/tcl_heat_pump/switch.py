@@ -105,6 +105,18 @@ class DesiredStateHandlerForSwitch:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
                     self.device.device_id, {"wthCtlSw1": value}
                 )
+            case DeviceFeatureEnum.SWITCH_ATW_SILENT_MODE:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"muteStatus": value}
+                )
+            case DeviceFeatureEnum.SWITCH_ATW_SILENT_TIMER_1:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"muteTmSw1": value}
+                )
+            case DeviceFeatureEnum.SWITCH_ATW_SILENT_TIMER_2:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"muteTmSw2": value}
+                )
 
     def is_allowed(self) -> bool:
         mode = self.device.mode_value_to_enum_mapp.get(
@@ -425,6 +437,45 @@ async def async_setup_entry(
                     name="Weather Compensation Curve Zone 1 Switch",
                     icon_fn=lambda device: "mdi:chart-bell-curve" if device and device.data and device.data.weather_control_sw_1 == 1 else "mdi:chart-bell-curve-cumulative",
                     is_on_fn=lambda device: device.data.weather_control_sw_1,
+                )
+            )
+        if DeviceFeatureEnum.SWITCH_ATW_SILENT_MODE in device.supported_features:
+            switches.append(
+                SwitchHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.SWITCH_ATW_SILENT_MODE,
+                    type="ATWSilentMode",
+                    name="Silent Mode",
+                    icon_fn=lambda device: "mdi:volume-off" if device and device.data and getattr(device.data, "mute_status", 0) == 1 else "mdi:volume-high",
+                    is_on_fn=lambda device: getattr(device.data, "mute_status", 0),
+                )
+            )
+        if DeviceFeatureEnum.SWITCH_ATW_SILENT_TIMER_1 in device.supported_features:
+            switches.append(
+                SwitchHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.SWITCH_ATW_SILENT_TIMER_1,
+                    type="ATWSilentTimer1",
+                    name="Silent Mode Timer 1",
+                    icon_fn=lambda device: "mdi:timer-outline" if device and device.data and getattr(device.data, "mute_timer_1", 0) == 1 else "mdi:timer-off-outline",
+                    is_on_fn=lambda device: getattr(device.data, "mute_timer_1", 0),
+                )
+            )
+        if DeviceFeatureEnum.SWITCH_ATW_SILENT_TIMER_2 in device.supported_features:
+            switches.append(
+                SwitchHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.SWITCH_ATW_SILENT_TIMER_2,
+                    type="ATWSilentTimer2",
+                    name="Silent Mode Timer 2",
+                    icon_fn=lambda device: "mdi:timer-outline" if device and device.data and getattr(device.data, "mute_timer_2", 0) == 1 else "mdi:timer-off-outline",
+                    is_on_fn=lambda device: getattr(device.data, "mute_timer_2", 0),
                 )
             )
 

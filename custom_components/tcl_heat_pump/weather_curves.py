@@ -3,15 +3,16 @@
 Based on official TCL ATW R290 Heat Pump manual:
 Table of Heating Ambient Temperatures - Target Water Temperatures (Unit: °C).
 
-Note: The TCL Home app and firmware use 1-based curve indexing:
-- Value 1 = Low Temperature Curve 1 (Pardoseală)
-- Value 2 = Low Temperature Curve 2 (Pardoseală)
+Note: The TCL Home app and firmware use 0-based curve indexing (0..17):
+- Value 0 = Low Temperature Curve 1 (Underfloor)
+- Value 1 = Low Temperature Curve 2 (Underfloor)
 ...
-- Value 8 = Low Temperature Curve 8 (Pardoseală)
-- Value 9 = Low Temperature Curve 9 (Inginerie)
-- Value 10 = High Temperature Curve 1 (Calorifere / Radiatoare)
+- Value 7 = Low Temperature Curve 8 (Underfloor)
+- Value 8 = Low Temperature Curve 9 (Custom / Engineering)
+- Value 9 = High Temperature Curve 1 (Radiators)
 ...
-- Value 18 = High Temperature Curve 9 (Inginerie)
+- Value 15 = High Temperature Curve 7 (Radiators 38-43°C)
+- Value 17 = High Temperature Curve 9 (Custom / Engineering)
 """
 
 from typing import Any
@@ -193,8 +194,9 @@ def _build_high_temp_curve(
 
 
 HEATING_CURVES: dict[int, dict[str, Any]] = {
-    1: {
-        "id": 1,
+    0: {
+        "id": 0,
+        "curve_number": 1,
         "name": "Curve 1 Underfloor (32°C - 38°C)",
         "label": "Low Temp 1 (Floor 32-38°C)",
         "emitter": "Underfloor (Low Temp)",
@@ -202,8 +204,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 38,
         "points": _build_low_temp_curve_1(),
     },
-    2: {
-        "id": 2,
+    1: {
+        "id": 1,
+        "curve_number": 2,
         "name": "Curve 2 Underfloor (31°C - 37°C)",
         "label": "Low Temp 2 (Floor 31-37°C)",
         "emitter": "Underfloor (Low Temp)",
@@ -211,8 +214,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 37,
         "points": _build_low_temp_curve_2(),
     },
-    3: {
-        "id": 3,
+    2: {
+        "id": 2,
+        "curve_number": 3,
         "name": "Curve 3 Underfloor (29°C - 36°C)",
         "label": "Low Temp 3 (Floor 29-36°C)",
         "emitter": "Underfloor (Low Temp)",
@@ -220,8 +224,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 36,
         "points": _build_low_temp_curve_3(),
     },
-    4: {
-        "id": 4,
+    3: {
+        "id": 3,
+        "curve_number": 4,
         "name": "Curve 4 Underfloor (28°C - 35°C)",
         "label": "Low Temp 4 (Floor 28-35°C)",
         "emitter": "Underfloor (Low Temp)",
@@ -229,8 +234,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 35,
         "points": _build_low_temp_curve_4(),
     },
-    5: {
-        "id": 5,
+    4: {
+        "id": 4,
+        "curve_number": 5,
         "name": "Curve 5 Underfloor (27°C - 34°C)",
         "label": "Low Temp 5 (Floor 27-34°C)",
         "emitter": "Underfloor (Low Temp)",
@@ -238,8 +244,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 34,
         "points": _build_low_temp_curve_5(),
     },
-    6: {
-        "id": 6,
+    5: {
+        "id": 5,
+        "curve_number": 6,
         "name": "Curve 6 Underfloor (26°C - 32°C)",
         "label": "Low Temp 6 (Floor 26-32°C)",
         "emitter": "Underfloor (Low Temp)",
@@ -247,8 +254,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 32,
         "points": _build_low_temp_curve_6(),
     },
-    7: {
-        "id": 7,
+    6: {
+        "id": 6,
+        "curve_number": 7,
         "name": "Curve 7 Underfloor (25°C - 31°C)",
         "label": "Low Temp 7 (Floor 25-31°C)",
         "emitter": "Underfloor (Low Temp)",
@@ -256,8 +264,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 31,
         "points": _build_low_temp_curve_7(),
     },
-    8: {
-        "id": 8,
+    7: {
+        "id": 7,
+        "curve_number": 8,
         "name": "Curve 8 Underfloor (24°C - 29°C)",
         "label": "Low Temp 8 (Floor 24-29°C)",
         "emitter": "Underfloor (Low Temp)",
@@ -265,8 +274,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 29,
         "points": _build_low_temp_curve_8(),
     },
-    9: {
-        "id": 9,
+    8: {
+        "id": 8,
+        "curve_number": 9,
         "name": "Curve 9 Underfloor (Custom / Engineering)",
         "label": "Low Temp 9 (Engineering Custom)",
         "emitter": "Underfloor (Low Temp)",
@@ -274,8 +284,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": None,
         "points": {},
     },
-    10: {
-        "id": 10,
+    9: {
+        "id": 9,
+        "curve_number": 1,
         "name": "Curve 1 Radiators (50°C - 55°C)",
         "label": "High Temp 1 (Radiators 50-55°C)",
         "emitter": "Radiators (High Temp)",
@@ -283,8 +294,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 55,
         "points": _build_high_temp_curve(55, 54, 53, 52, 51, 50),
     },
-    11: {
-        "id": 11,
+    10: {
+        "id": 10,
+        "curve_number": 2,
         "name": "Curve 2 Radiators (48°C - 53°C)",
         "label": "High Temp 2 (Radiators 48-53°C)",
         "emitter": "Radiators (High Temp)",
@@ -292,8 +304,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 53,
         "points": _build_high_temp_curve(53, 52, 51, 50, 49, 48),
     },
-    12: {
-        "id": 12,
+    11: {
+        "id": 11,
+        "curve_number": 3,
         "name": "Curve 3 Radiators (47°C - 52°C)",
         "label": "High Temp 3 (Radiators 47-52°C)",
         "emitter": "Radiators (High Temp)",
@@ -301,8 +314,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 52,
         "points": _build_high_temp_curve(52, 51, 50, 49, 48, 47),
     },
-    13: {
-        "id": 13,
+    12: {
+        "id": 12,
+        "curve_number": 4,
         "name": "Curve 4 Radiators (45°C - 50°C)",
         "label": "High Temp 4 (Radiators 45-50°C)",
         "emitter": "Radiators (High Temp)",
@@ -310,8 +324,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 50,
         "points": _build_high_temp_curve(50, 49, 48, 47, 46, 45),
     },
-    14: {
-        "id": 14,
+    13: {
+        "id": 13,
+        "curve_number": 5,
         "name": "Curve 5 Radiators (43°C - 48°C)",
         "label": "High Temp 5 (Radiators 43-48°C)",
         "emitter": "Radiators (High Temp)",
@@ -319,8 +334,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 48,
         "points": _build_high_temp_curve(48, 47, 46, 45, 44, 43),
     },
-    15: {
-        "id": 15,
+    14: {
+        "id": 14,
+        "curve_number": 6,
         "name": "Curve 6 Radiators (40°C - 45°C)",
         "label": "High Temp 6 (Radiators 40-45°C)",
         "emitter": "Radiators (High Temp)",
@@ -328,8 +344,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 45,
         "points": _build_high_temp_curve(45, 44, 43, 42, 41, 40),
     },
-    16: {
-        "id": 16,
+    15: {
+        "id": 15,
+        "curve_number": 7,
         "name": "Curve 7 Radiators (38°C - 43°C)",
         "label": "High Temp 7 (Radiators 38-43°C)",
         "emitter": "Radiators (High Temp)",
@@ -337,8 +354,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 43,
         "points": _build_high_temp_curve(43, 42, 41, 40, 39, 38),
     },
-    17: {
-        "id": 17,
+    16: {
+        "id": 16,
+        "curve_number": 8,
         "name": "Curve 8 Radiators (35°C - 40°C)",
         "label": "High Temp 8 (Radiators 35-40°C)",
         "emitter": "Radiators (High Temp)",
@@ -346,8 +364,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 40,
         "points": _build_high_temp_curve(40, 39, 38, 37, 36, 35),
     },
-    18: {
-        "id": 18,
+    17: {
+        "id": 17,
+        "curve_number": 9,
         "name": "Curve 9 Radiators (Custom / Engineering)",
         "label": "High Temp 9 (Engineering Custom)",
         "emitter": "Radiators (High Temp)",
@@ -357,17 +376,14 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
     },
 }
 
-# Alias for 0 to map to Curve 1
-HEATING_CURVES[0] = HEATING_CURVES[1]
-
 
 def get_heating_curve_options() -> list[str]:
     """Return all 18 heating curve options for Home Assistant Select."""
-    return [HEATING_CURVES[i]["name"] for i in range(1, 19)]
+    return [HEATING_CURVES[i]["name"] for i in range(0, 18)]
 
 
 def get_heating_curve_name(index: int) -> str:
-    """Return friendly name for curve index (1-18, fallback to 1)."""
+    """Return friendly name for 0-based curve index (0-17)."""
     curve = HEATING_CURVES.get(index)
     if curve:
         return curve["name"]
@@ -375,8 +391,8 @@ def get_heating_curve_name(index: int) -> str:
 
 
 def get_heating_curve_index(name_or_label: str) -> int:
-    """Return curve index (1-18) from option string."""
-    for idx in range(1, 19):
+    """Return 0-based curve index (0-17) from option string."""
+    for idx in range(0, 18):
         c = HEATING_CURVES.get(idx)
         if not c:
             continue
@@ -389,13 +405,11 @@ def get_heating_curve_index(name_or_label: str) -> int:
     # Fallback try numeric parse
     try:
         val = int(name_or_label)
-        if 1 <= val <= 18:
+        if 0 <= val <= 17:
             return val
-        if val == 0:
-            return 1
     except (ValueError, TypeError):
         pass
-    return 1
+    return 0
 
 
 def get_target_water_temp_from_curve(curve_index: int, ambient_temp: float) -> int | None:
@@ -413,10 +427,11 @@ def get_target_water_temp_from_curve(curve_index: int, ambient_temp: float) -> i
 
 def get_heating_curve_attributes(curve_index: int, ambient_temp: float | None = None) -> dict[str, Any]:
     """Get rich dictionary of curve metadata and points for Home Assistant attributes."""
-    curve = HEATING_CURVES.get(curve_index, HEATING_CURVES[1])
+    curve = HEATING_CURVES.get(curve_index, HEATING_CURVES[0])
     points = curve.get("points", {})
     attrs: dict[str, Any] = {
         "curve_id": curve.get("id", curve_index),
+        "curve_number": curve.get("curve_number"),
         "curve_name": curve.get("name", f"Curve {curve_index}"),
         "curve_label": curve.get("label", ""),
         "emitter_type": curve.get("emitter", ""),
