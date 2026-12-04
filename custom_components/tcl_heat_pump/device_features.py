@@ -573,6 +573,7 @@ def getSupportedFeatures(
                     DeviceFeatureEnum.SENSOR_ATW_COOLING_CURVE_1,
                     DeviceFeatureEnum.SENSOR_ATW_CURVE_TARGET_WATER_TEMP_1,
                     DeviceFeatureEnum.SENSOR_ATW_WATER_TEMP_FLOW_1,
+                    DeviceFeatureEnum.SENSOR_ATW_ESTIMATED_RETURN_WATER_TEMP_1,
                     DeviceFeatureEnum.SENSOR_ATW_ROOM_TEMP_RETURN_1,
                     DeviceFeatureEnum.CLIMATE_ATW_ZONE1,
                 ]

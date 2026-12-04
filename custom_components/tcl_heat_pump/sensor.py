@@ -156,17 +156,11 @@ async def async_setup_entry(
             )
         if DeviceFeatureEnum.SENSOR_ATW_ESTIMATED_RETURN_WATER_TEMP_1 in device.supported_features:
             sensors.append(
-                TemperatureSensor(
+                EstimatedReturnTempSensor(
                     coordinator=coordinator,
                     device=device,
                     type="EstimatedReturnWaterTempZone1",
                     name="Estimated Return Water Temp Zone 1",
-                    value_fn=lambda device: round(
-                        (device.data.temp_water_flow_z1 - 4.0)
-                        if device.data.temp_water_flow_z1 > 10
-                        else device.data.temp_water_flow_z1,
-                        1,
-                    ),
                 )
             )
         if DeviceFeatureEnum.SENSOR_ATW_ROOM_TEMP_RETURN_1 in device.supported_features:
@@ -564,6 +558,58 @@ class EnergyConsumptionSensor(TclEntityBase, SensorEntity):
     @property
     def state_class(self) -> str | None:
         return SensorStateClass.TOTAL_INCREASING
+
+
+def _calc_estimated_return_water_temp(device: Device) -> tuple[float, str]:
+    """Estimate Zone 1 return water temperature assuming a 4.0°C delta-T.
+
+    TCL cloud does not expose a physical return water sensor. When currentTemp1
+    reports actual water temperature (> 30°C, water-control mode), estimate from
+    currentTemp1 - 4.0°C; otherwise fall back to the active water setpoint - 4.0°C.
+    """
+    cur = float(getattr(device.data, "current_temperature", 0) or 0)
+    if cur > 30.0:
+        return round(cur - 4.0, 1), "actual_water_temp"
+    base = float(
+        getattr(device.data, "target_temp_heat_underfloor_z1", 0)
+        or getattr(device.data, "temp_water_flow_z1", 0)
+        or 0
+    )
+    if base > 10.0:
+        return round(base - 4.0, 1), "target_water_setpoint"
+    return round(base, 1), "unavailable"
+
+
+class EstimatedReturnTempSensor(TemperatureSensor):
+    """Optional estimated return water temperature sensor (disabled by default for new installs)."""
+
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(
+        self,
+        coordinator: IotDeviceCoordinator,
+        device: Device,
+        type: str,
+        name: str,
+    ) -> None:
+        super().__init__(
+            coordinator=coordinator,
+            device=device,
+            type=type,
+            name=name,
+            value_fn=lambda dev: _calc_estimated_return_water_temp(dev)[0],
+        )
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        self.device = self.coordinator.get_device_by_id(self.device.device_id)
+        _, source = _calc_estimated_return_water_temp(self.device)
+        return {
+            "estimated": True,
+            "assumed_delta_t": 4.0,
+            "estimation_source": source,
+            "note": "TCL cloud API does not expose a physical return water sensor; value is estimated with delta-T = 4°C.",
+        }
 
 
 class WeatherCurveSensor(TclEntityBase, SensorEntity):
