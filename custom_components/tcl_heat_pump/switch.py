@@ -85,6 +85,14 @@ class DesiredStateHandlerForSwitch:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
                     self.device.device_id, {"pwrSw1": value}
                 )
+            case DeviceFeatureEnum.SWITCH_ATW_ZONE2_POWER:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"pwrSw2": value}
+                )
+            case DeviceFeatureEnum.SWITCH_ATW_ZONE3_POWER:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"pwrSw3": value}
+                )
             case DeviceFeatureEnum.SWITCH_ATW_DHW_POWER:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
                     self.device.device_id, {"lvHWtSw": value}
@@ -104,6 +112,14 @@ class DesiredStateHandlerForSwitch:
             case DeviceFeatureEnum.SWITCH_ATW_WEATHER_CONTROL_1:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
                     self.device.device_id, {"wthCtlSw1": value}
+                )
+            case DeviceFeatureEnum.SWITCH_ATW_WEATHER_CONTROL_2:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"wthCtlSw2": value}
+                )
+            case DeviceFeatureEnum.SWITCH_ATW_WEATHER_CONTROL_3:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"wthCtlSw3": value}
                 )
             case DeviceFeatureEnum.SWITCH_ATW_SILENT_MODE:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
@@ -374,6 +390,32 @@ async def async_setup_entry(
                     is_on_fn=lambda device: device.data.pwr_sw_1,
                 )
             )
+        if DeviceFeatureEnum.SWITCH_ATW_ZONE2_POWER in device.supported_features:
+            switches.append(
+                SwitchHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.SWITCH_ATW_ZONE2_POWER,
+                    type="ATWZone2Power",
+                    name="Zone 2 Power Switch",
+                    icon_fn=lambda device: "mdi:heat-pump" if device and device.data and device.data.pwr_sw_2 == 1 else "mdi:heat-pump-outline",
+                    is_on_fn=lambda device: device.data.pwr_sw_2,
+                )
+            )
+        if DeviceFeatureEnum.SWITCH_ATW_ZONE3_POWER in device.supported_features:
+            switches.append(
+                SwitchHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.SWITCH_ATW_ZONE3_POWER,
+                    type="ATWZone3Power",
+                    name="Zone 3 Power Switch",
+                    icon_fn=lambda device: "mdi:heat-pump" if device and device.data and device.data.pwr_sw_3 == 1 else "mdi:heat-pump-outline",
+                    is_on_fn=lambda device: device.data.pwr_sw_3,
+                )
+            )
         if DeviceFeatureEnum.SWITCH_ATW_DHW_POWER in device.supported_features:
             switches.append(
                 SwitchHandler(
@@ -437,6 +479,32 @@ async def async_setup_entry(
                     name="Weather Compensation Curve Zone 1 Switch",
                     icon_fn=lambda device: "mdi:chart-bell-curve" if device and device.data and device.data.weather_control_sw_1 == 1 else "mdi:chart-bell-curve-cumulative",
                     is_on_fn=lambda device: device.data.weather_control_sw_1,
+                )
+            )
+        if DeviceFeatureEnum.SWITCH_ATW_WEATHER_CONTROL_2 in device.supported_features:
+            switches.append(
+                SwitchHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.SWITCH_ATW_WEATHER_CONTROL_2,
+                    type="ATWWeatherControl2",
+                    name="Weather Compensation Curve Zone 2 Switch",
+                    icon_fn=lambda device: "mdi:chart-bell-curve" if device and device.data and device.data.weather_control_sw_2 == 1 else "mdi:chart-bell-curve-cumulative",
+                    is_on_fn=lambda device: device.data.weather_control_sw_2,
+                )
+            )
+        if DeviceFeatureEnum.SWITCH_ATW_WEATHER_CONTROL_3 in device.supported_features:
+            switches.append(
+                SwitchHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.SWITCH_ATW_WEATHER_CONTROL_3,
+                    type="ATWWeatherControl3",
+                    name="Weather Compensation Curve Zone 3 Switch",
+                    icon_fn=lambda device: "mdi:chart-bell-curve" if device and device.data and device.data.weather_control_sw_3 == 1 else "mdi:chart-bell-curve-cumulative",
+                    is_on_fn=lambda device: device.data.weather_control_sw_3,
                 )
             )
         if DeviceFeatureEnum.SWITCH_ATW_SILENT_MODE in device.supported_features:

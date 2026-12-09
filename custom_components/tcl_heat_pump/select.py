@@ -146,6 +146,10 @@ class DesiredStateHandlerForSelect:
                 return await self.SELECT_WORK_MODE(value=value)
             case DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_1:
                 return await self.SELECT_ATW_HEATING_CURVE_1(value=value)
+            case DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_2:
+                return await self.SELECT_ATW_HEATING_CURVE_2(value=value)
+            case DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_3:
+                return await self.SELECT_ATW_HEATING_CURVE_3(value=value)
             case DeviceFeatureEnum.SELECT_ATW_ECO_MODE:
                 return await self.SELECT_ATW_ECO_MODE(value=value)
             case DeviceFeatureEnum.SELECT_ATW_WORK_MODE:
@@ -242,6 +246,14 @@ class DesiredStateHandlerForSelect:
                 return get_heating_curve_name(
                     getattr(self.device.data, "heating_curve_1", 0)
                 )
+            case DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_2:
+                return get_heating_curve_name(
+                    getattr(self.device.data, "heating_curve_2", 0)
+                )
+            case DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_3:
+                return get_heating_curve_name(
+                    getattr(self.device.data, "heating_curve_3", 0)
+                )
             case DeviceFeatureEnum.SELECT_ATW_ECO_MODE:
                 return get_atw_eco_mode_name(
                     getattr(self.device.data, "eco_mode", 0)
@@ -295,6 +307,10 @@ class DesiredStateHandlerForSelect:
                 return [e.value for e in AirPurifierWorkModeStrEnum]
             case DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_1:
                 return get_heating_curve_options()
+            case DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_2:
+                return get_heating_curve_options()
+            case DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_3:
+                return get_heating_curve_options()
             case DeviceFeatureEnum.SELECT_ATW_ECO_MODE:
                 return ATW_ECO_MODE_OPTIONS
             case DeviceFeatureEnum.SELECT_ATW_WORK_MODE:
@@ -306,6 +322,18 @@ class DesiredStateHandlerForSelect:
         curve_idx = get_heating_curve_index(value)
         return await self.coordinator.get_aws_iot().async_set_desired_state(
             self.device.device_id, {"htWthCtl1": curve_idx}
+        )
+
+    async def SELECT_ATW_HEATING_CURVE_2(self, value: str):
+        curve_idx = get_heating_curve_index(value)
+        return await self.coordinator.get_aws_iot().async_set_desired_state(
+            self.device.device_id, {"htWthCtl2": curve_idx}
+        )
+
+    async def SELECT_ATW_HEATING_CURVE_3(self, value: str):
+        curve_idx = get_heating_curve_index(value)
+        return await self.coordinator.get_aws_iot().async_set_desired_state(
+            self.device.device_id, {"htWthCtl3": curve_idx}
         )
 
     async def SELECT_ATW_ECO_MODE(self, value: str):
@@ -1321,6 +1349,30 @@ async def async_setup_entry(
                     deviceFeature=DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_1,
                     type="HeatingWeatherCurve1",
                     name="Heating Weather Curve Zone 1",
+                    icon_fn=lambda device: "mdi:chart-bell-curve",
+                )
+            )
+        if DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_2 in device.supported_features:
+            switches.append(
+                SelectHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_2,
+                    type="HeatingWeatherCurve2",
+                    name="Heating Weather Curve Zone 2",
+                    icon_fn=lambda device: "mdi:chart-bell-curve",
+                )
+            )
+        if DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_3 in device.supported_features:
+            switches.append(
+                SelectHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_3,
+                    type="HeatingWeatherCurve3",
+                    name="Heating Weather Curve Zone 3",
                     icon_fn=lambda device: "mdi:chart-bell-curve",
                 )
             )

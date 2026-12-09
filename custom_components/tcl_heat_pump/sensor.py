@@ -35,9 +35,14 @@ def _calc_avg_running_power(device: Device) -> float:
             avg_w = (yest_kwh / (yest_min / 60.0)) * 1000.0
 
     if avg_w > 0:
-        pwr_sw = getattr(device, "reported", {}).get("pwrSw1", 1)
-        if pwr_sw == 0:
-            return 15.0  # Standby power when zone 1 switch is off
+        reported = getattr(device, "reported", {}) or {}
+        if any(k in reported for k in ("pwrSw1", "pwrSw2", "pwrSw3", "lvHWtSw")):
+            any_active = any(
+                int(reported.get(k, 0) or 0) == 1
+                for k in ("pwrSw1", "pwrSw2", "pwrSw3", "lvHWtSw")
+            )
+            if not any_active:
+                return 15.0  # Standby power when all heating/DHW switches are off
         return round(avg_w, 1)
 
     return 0.0
@@ -122,6 +127,26 @@ async def async_setup_entry(
                     value_fn=lambda device: device.data.target_temp_room_z1,
                 )
             )
+        if DeviceFeatureEnum.SENSOR_ATW_ROOM_Z2_TARGET in device.supported_features:
+            sensors.append(
+                TemperatureSensor(
+                    coordinator=coordinator,
+                    device=device,
+                    type="TargetRoomTempZone2",
+                    name="Target Room Temperature Zone 2",
+                    value_fn=lambda device: device.data.target_temp_room_z2,
+                )
+            )
+        if DeviceFeatureEnum.SENSOR_ATW_ROOM_Z3_TARGET in device.supported_features:
+            sensors.append(
+                TemperatureSensor(
+                    coordinator=coordinator,
+                    device=device,
+                    type="TargetRoomTempZone3",
+                    name="Target Room Temperature Zone 3",
+                    value_fn=lambda device: device.data.target_temp_room_z3,
+                )
+            )
         if DeviceFeatureEnum.SENSOR_ATW_HEATING_CURVE_1 in device.supported_features:
             sensors.append(
                 WeatherCurveSensor(
@@ -129,6 +154,27 @@ async def async_setup_entry(
                     device=device,
                     type="ATWHeatingCurve1",
                     name="Heating Weather Curve Zone 1",
+                    zone=1,
+                )
+            )
+        if DeviceFeatureEnum.SENSOR_ATW_HEATING_CURVE_2 in device.supported_features:
+            sensors.append(
+                WeatherCurveSensor(
+                    coordinator=coordinator,
+                    device=device,
+                    type="ATWHeatingCurve2",
+                    name="Heating Weather Curve Zone 2",
+                    zone=2,
+                )
+            )
+        if DeviceFeatureEnum.SENSOR_ATW_HEATING_CURVE_3 in device.supported_features:
+            sensors.append(
+                WeatherCurveSensor(
+                    coordinator=coordinator,
+                    device=device,
+                    type="ATWHeatingCurve3",
+                    name="Heating Weather Curve Zone 3",
+                    zone=3,
                 )
             )
         if DeviceFeatureEnum.SENSOR_ATW_CURVE_TARGET_WATER_TEMP_1 in device.supported_features:
@@ -139,6 +185,26 @@ async def async_setup_entry(
                     type="CurveTargetWaterTempZone1",
                     name="Target Underfloor Water Temp Zone 1",
                     value_fn=lambda device: device.data.target_temp_curve_z1,
+                )
+            )
+        if DeviceFeatureEnum.SENSOR_ATW_CURVE_TARGET_WATER_TEMP_2 in device.supported_features:
+            sensors.append(
+                TemperatureSensor(
+                    coordinator=coordinator,
+                    device=device,
+                    type="CurveTargetWaterTempZone2",
+                    name="Target Underfloor Water Temp Zone 2",
+                    value_fn=lambda device: device.data.target_temp_curve_z2,
+                )
+            )
+        if DeviceFeatureEnum.SENSOR_ATW_CURVE_TARGET_WATER_TEMP_3 in device.supported_features:
+            sensors.append(
+                TemperatureSensor(
+                    coordinator=coordinator,
+                    device=device,
+                    type="CurveTargetWaterTempZone3",
+                    name="Target Underfloor Water Temp Zone 3",
+                    value_fn=lambda device: device.data.target_temp_curve_z3,
                 )
             )
         if (
@@ -426,9 +492,15 @@ class TemperatureSensor(TclEntityBase, SensorEntity):
     def device_class(self) -> str:
         return SensorDeviceClass.TEMPERATURE
     @property
-    def native_value(self) -> int | float:
+    def native_value(self) -> int | float | None:
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
-        return float(self.value_fn(self.device))
+        val = self.value_fn(self.device)
+        if val is None:
+            return None
+        fval = float(val)
+        if fval <= -25.0:
+            return None
+        return fval
     @property
     def native_unit_of_measurement(self) -> str | None:
         return UnitOfTemperature.CELSIUS
@@ -450,9 +522,15 @@ class HumiditySensor(TclEntityBase, SensorEntity):
     def device_class(self) -> str:
         return SensorDeviceClass.HUMIDITY
     @property
-    def native_value(self) -> int | float:
+    def native_value(self) -> int | float | None:
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
-        return float(self.value_fn(self.device))
+        val = self.value_fn(self.device)
+        if val is None:
+            return None
+        fval = float(val)
+        if fval <= -25.0:
+            return None
+        return fval
     @property
     def native_unit_of_measurement(self) -> str | None:
         return PERCENTAGE
@@ -481,9 +559,15 @@ class VolatileOrganicCompoundsSensor(TclEntityBase, SensorEntity):
     def device_class(self) -> str:
         return SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS
     @property
-    def native_value(self) -> int | float:
+    def native_value(self) -> int | float | None:
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
-        return float(self.value_fn(self.device))
+        val = self.value_fn(self.device)
+        if val is None:
+            return None
+        fval = float(val)
+        if fval <= -25.0:
+            return None
+        return fval
     @property
     def native_unit_of_measurement(self) -> str | None:
         #??? don't know the unit of measurement we only know the value
@@ -549,9 +633,15 @@ class EnergyConsumptionSensor(TclEntityBase, SensorEntity):
     def device_class(self) -> str:
         return SensorDeviceClass.ENERGY
     @property
-    def native_value(self) -> int | float:
+    def native_value(self) -> int | float | None:
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
-        return float(self.value_fn(self.device))
+        val = self.value_fn(self.device)
+        if val is None:
+            return None
+        fval = float(val)
+        if fval <= -25.0:
+            return None
+        return fval
     @property
     def native_unit_of_measurement(self) -> str | None:
         return UnitOfEnergy.KILO_WATT_HOUR
@@ -619,8 +709,10 @@ class WeatherCurveSensor(TclEntityBase, SensorEntity):
         device: Device,
         type: str,
         name: str,
+        zone: int = 1,
     ) -> None:
         TclEntityBase.__init__(self, coordinator, type, name, device)
+        self._zone = zone
 
     @property
     def icon(self):
@@ -629,19 +721,23 @@ class WeatherCurveSensor(TclEntityBase, SensorEntity):
     @property
     def native_value(self) -> str:
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
-        idx = int(getattr(self.device.data, "heating_curve_1", 0))
+        idx = int(getattr(self.device.data, f"heating_curve_{self._zone}", 0))
         return get_heating_curve_name(idx)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
-        idx = int(getattr(self.device.data, "heating_curve_1", 0))
+        z = self._zone
+        idx = int(getattr(self.device.data, f"heating_curve_{z}", 0))
         attrs = get_heating_curve_attributes(idx)
-        attrs["underfloor_target_water_temp"] = getattr(self.device.data, "target_temp_curve_z1", 0)
-        attrs["radiator_target_water_temp"] = getattr(self.device.data, "temp_water_flow_z1", 0)
-        attrs["fancoil_target_water_temp"] = getattr(self.device.data, "target_temp_heat_z1", 0)
+        attrs["underfloor_target_water_temp"] = getattr(self.device.data, f"target_temp_curve_z{z}", 0)
+        attrs["radiator_target_water_temp"] = getattr(self.device.data, f"temp_water_flow_z{z}", 0)
+        if z == 1:
+            attrs["fancoil_target_water_temp"] = getattr(self.device.data, "target_temp_heat_z1", 0)
+        else:
+            attrs["fancoil_target_water_temp"] = getattr(self.device.data, f"target_temp_heat_z{z}", 0)
         attrs["weather_control_active"] = (
-            getattr(self.device.data, "weather_control_sw_1", 0) == 1
+            getattr(self.device.data, f"weather_control_sw_{z}", 0) == 1
         )
         return attrs
 

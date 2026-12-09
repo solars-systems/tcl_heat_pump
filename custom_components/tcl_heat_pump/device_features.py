@@ -42,6 +42,8 @@ class DeviceFeatureEnum(StrEnum):
     SENSOR_ATW_DHW_TARGET_TEMPERATURE = "sensor.atw.dhw_target_temperature"
     SENSOR_ATW_HEAT_Z1_TARGET_TEMPERATURE = "sensor.atw.heat_z1_target_temperature"
     SWITCH_ATW_ZONE1_POWER = "switch.atw.zone1_power"
+    SWITCH_ATW_ZONE2_POWER = "switch.atw.zone2_power"
+    SWITCH_ATW_ZONE3_POWER = "switch.atw.zone3_power"
     SWITCH_ATW_DHW_POWER = "switch.atw.dhw_power"
     SWITCH_ATW_ECO = "switch.atw.eco"
     SELECT_ATW_ECO_MODE = "select.atw.eco_mode"
@@ -56,15 +58,31 @@ class DeviceFeatureEnum(StrEnum):
     NUMBER_ATW_HEAT_RADIATOR_Z1_TARGET = "number.atw.heat_radiator_z1_target"
     NUMBER_ATW_HEAT_UNDERFLOOR_Z1_TARGET = "number.atw.heat_underfloor_z1_target"
     NUMBER_ATW_ROOM_Z1_TARGET = "number.atw.room_z1_target"
+    NUMBER_ATW_ROOM_Z2_TARGET = "number.atw.room_z2_target"
+    NUMBER_ATW_ROOM_Z3_TARGET = "number.atw.room_z3_target"
+    NUMBER_ATW_HEAT_UNDERFLOOR_Z2_TARGET = "number.atw.heat_underfloor_z2_target"
+    NUMBER_ATW_HEAT_UNDERFLOOR_Z3_TARGET = "number.atw.heat_underfloor_z3_target"
     NUMBER_ATW_DHW_TARGET = "number.atw.dhw_target"
     SENSOR_ATW_ROOM_Z1_TARGET = "sensor.atw.room_z1_target"
+    SENSOR_ATW_ROOM_Z2_TARGET = "sensor.atw.room_z2_target"
+    SENSOR_ATW_ROOM_Z3_TARGET = "sensor.atw.room_z3_target"
     SWITCH_ATW_WEATHER_CONTROL_1 = "switch.atw.weather_control_1"
+    SWITCH_ATW_WEATHER_CONTROL_2 = "switch.atw.weather_control_2"
+    SWITCH_ATW_WEATHER_CONTROL_3 = "switch.atw.weather_control_3"
     NUMBER_ATW_HEATING_CURVE_1 = "number.atw.heating_curve_1"
+    NUMBER_ATW_HEATING_CURVE_2 = "number.atw.heating_curve_2"
+    NUMBER_ATW_HEATING_CURVE_3 = "number.atw.heating_curve_3"
     NUMBER_ATW_COOLING_CURVE_1 = "number.atw.cooling_curve_1"
     SENSOR_ATW_HEATING_CURVE_1 = "sensor.atw.heating_curve_1"
+    SENSOR_ATW_HEATING_CURVE_2 = "sensor.atw.heating_curve_2"
+    SENSOR_ATW_HEATING_CURVE_3 = "sensor.atw.heating_curve_3"
     SENSOR_ATW_COOLING_CURVE_1 = "sensor.atw.cooling_curve_1"
     SELECT_ATW_HEATING_CURVE_1 = "select.atw.heating_curve_1"
+    SELECT_ATW_HEATING_CURVE_2 = "select.atw.heating_curve_2"
+    SELECT_ATW_HEATING_CURVE_3 = "select.atw.heating_curve_3"
     SENSOR_ATW_CURVE_TARGET_WATER_TEMP_1 = "sensor.atw.curve_target_water_temp_1"
+    SENSOR_ATW_CURVE_TARGET_WATER_TEMP_2 = "sensor.atw.curve_target_water_temp_2"
+    SENSOR_ATW_CURVE_TARGET_WATER_TEMP_3 = "sensor.atw.curve_target_water_temp_3"
     SENSOR_ATW_WATER_TEMP_FLOW_1 = "sensor.atw.water_temp_flow_1"
     SENSOR_ATW_ESTIMATED_RETURN_WATER_TEMP_1 = "sensor.atw.estimated_return_water_temp_1"
     SENSOR_ATW_WATER_TEMP_RETURN_1 = "sensor.atw.water_temp_return_1"
@@ -110,6 +128,8 @@ class DeviceFeatureEnum(StrEnum):
     BUTTON_SELF_CLEAN = "button.selfClean"
     CLIMATE = "climate"
     CLIMATE_ATW_ZONE1 = "climate.atw.zone1"
+    CLIMATE_ATW_ZONE2 = "climate.atw.zone2"
+    CLIMATE_ATW_ZONE3 = "climate.atw.zone3"
     HUMIDIFIER = "humidifier"
     LIGHT_AMBIENT = "ambientLight"
     INTERNAL_IS_AC = "internal.is.ac"
@@ -585,6 +605,43 @@ def getSupportedFeatures(
                     features.append(DeviceFeatureEnum.SWITCH_ATW_SILENT_TIMER_1)
                 if has_property(aws_thing_state_reported, "muteTmSw2"):
                     features.append(DeviceFeatureEnum.SWITCH_ATW_SILENT_TIMER_2)
+
+                has_zone2 = any(
+                    has_property(aws_thing_state_reported, k)
+                    for k in ("pwrSw2", "htEvTGd2", "htWtTGd2", "wthCtlSw2", "htWthCtl2")
+                )
+                if has_zone2:
+                    features.extend([
+                        DeviceFeatureEnum.CLIMATE_ATW_ZONE2,
+                        DeviceFeatureEnum.SWITCH_ATW_ZONE2_POWER,
+                        DeviceFeatureEnum.SWITCH_ATW_WEATHER_CONTROL_2,
+                        DeviceFeatureEnum.NUMBER_ATW_ROOM_Z2_TARGET,
+                        DeviceFeatureEnum.NUMBER_ATW_HEAT_UNDERFLOOR_Z2_TARGET,
+                        DeviceFeatureEnum.NUMBER_ATW_HEATING_CURVE_2,
+                        DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_2,
+                        DeviceFeatureEnum.SENSOR_ATW_HEATING_CURVE_2,
+                        DeviceFeatureEnum.SENSOR_ATW_ROOM_Z2_TARGET,
+                        DeviceFeatureEnum.SENSOR_ATW_CURVE_TARGET_WATER_TEMP_2,
+                    ])
+
+                has_zone3 = any(
+                    has_property(aws_thing_state_reported, k)
+                    for k in ("pwrSw3", "htEvTGd3", "htWtTGd3", "wthCtlSw3", "htWthCtl3")
+                )
+                if has_zone3:
+                    features.extend([
+                        DeviceFeatureEnum.CLIMATE_ATW_ZONE3,
+                        DeviceFeatureEnum.SWITCH_ATW_ZONE3_POWER,
+                        DeviceFeatureEnum.SWITCH_ATW_WEATHER_CONTROL_3,
+                        DeviceFeatureEnum.NUMBER_ATW_ROOM_Z3_TARGET,
+                        DeviceFeatureEnum.NUMBER_ATW_HEAT_UNDERFLOOR_Z3_TARGET,
+                        DeviceFeatureEnum.NUMBER_ATW_HEATING_CURVE_3,
+                        DeviceFeatureEnum.SELECT_ATW_HEATING_CURVE_3,
+                        DeviceFeatureEnum.SENSOR_ATW_HEATING_CURVE_3,
+                        DeviceFeatureEnum.SENSOR_ATW_ROOM_Z3_TARGET,
+                        DeviceFeatureEnum.SENSOR_ATW_CURVE_TARGET_WATER_TEMP_3,
+                    ])
+
                 if has_power_consumption_data:
                     features.append(DeviceFeatureEnum.SENSOR_POWER_CONSUMPTION_DAILY)
                 if has_work_time_data:

@@ -57,9 +57,25 @@ class DesiredStateHandlerForNumber:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
                     self.device.device_id, {"htWtTGd1": int(value)}
                 )
+            case DeviceFeatureEnum.NUMBER_ATW_HEAT_UNDERFLOOR_Z2_TARGET:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"htWtTGd2": int(value)}
+                )
+            case DeviceFeatureEnum.NUMBER_ATW_HEAT_UNDERFLOOR_Z3_TARGET:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"htWtTGd3": int(value)}
+                )
             case DeviceFeatureEnum.NUMBER_ATW_ROOM_Z1_TARGET:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
                     self.device.device_id, {"htEvTGd1": int(value)}
+                )
+            case DeviceFeatureEnum.NUMBER_ATW_ROOM_Z2_TARGET:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"htEvTGd2": int(value)}
+                )
+            case DeviceFeatureEnum.NUMBER_ATW_ROOM_Z3_TARGET:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"htEvTGd3": int(value)}
                 )
             case DeviceFeatureEnum.NUMBER_ATW_DHW_TARGET:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
@@ -68,6 +84,14 @@ class DesiredStateHandlerForNumber:
             case DeviceFeatureEnum.NUMBER_ATW_HEATING_CURVE_1:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
                     self.device.device_id, {"htWthCtl1": int(value)}
+                )
+            case DeviceFeatureEnum.NUMBER_ATW_HEATING_CURVE_2:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"htWthCtl2": int(value)}
+                )
+            case DeviceFeatureEnum.NUMBER_ATW_HEATING_CURVE_3:
+                return await self.coordinator.get_aws_iot().async_set_desired_state(
+                    self.device.device_id, {"htWthCtl3": int(value)}
                 )
             case DeviceFeatureEnum.NUMBER_ATW_COOLING_CURVE_1:
                 return await self.coordinator.get_aws_iot().async_set_desired_state(
@@ -322,6 +346,26 @@ async def async_setup_entry(
             uf_handler._attr_native_step = 1
             customEntities.append(uf_handler)
 
+        for z_num, feat_uf in (
+            (2, DeviceFeatureEnum.NUMBER_ATW_HEAT_UNDERFLOOR_Z2_TARGET),
+            (3, DeviceFeatureEnum.NUMBER_ATW_HEAT_UNDERFLOOR_Z3_TARGET),
+        ):
+            if feat_uf in device.supported_features:
+                uf_z_handler = TemperatureHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=feat_uf,
+                    name=f"Set Underfloor Water Temp Zone {z_num}",
+                    type=f"SetATWHeatUnderfloorZ{z_num}Target",
+                    available_fn=lambda device: True,
+                    current_value_fn=(lambda d, zn=z_num: int(getattr(d.data, f"target_temp_curve_z{zn}", 0))),
+                )
+                uf_z_handler._attr_native_min_value = 20
+                uf_z_handler._attr_native_max_value = 55
+                uf_z_handler._attr_native_step = 1
+                customEntities.append(uf_z_handler)
+
         if DeviceFeatureEnum.NUMBER_ATW_ROOM_Z1_TARGET in device.supported_features:
             room_handler = TemperatureHandler(
                 hass=hass,
@@ -337,6 +381,26 @@ async def async_setup_entry(
             room_handler._attr_native_max_value = 32
             room_handler._attr_native_step = 1
             customEntities.append(room_handler)
+
+        for z_num, feat_rm in (
+            (2, DeviceFeatureEnum.NUMBER_ATW_ROOM_Z2_TARGET),
+            (3, DeviceFeatureEnum.NUMBER_ATW_ROOM_Z3_TARGET),
+        ):
+            if feat_rm in device.supported_features:
+                rm_z_handler = TemperatureHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=feat_rm,
+                    name=f"Set Room Temp Zone {z_num}",
+                    type=f"SetATWRoomZ{z_num}Target",
+                    available_fn=lambda device: True,
+                    current_value_fn=(lambda d, zn=z_num: int(getattr(d.data, f"target_temp_room_z{zn}", 20))),
+                )
+                rm_z_handler._attr_native_min_value = 16
+                rm_z_handler._attr_native_max_value = 32
+                rm_z_handler._attr_native_step = 1
+                customEntities.append(rm_z_handler)
 
         if DeviceFeatureEnum.NUMBER_ATW_DHW_TARGET in device.supported_features:
             dhw_handler = TemperatureHandler(
@@ -364,6 +428,34 @@ async def async_setup_entry(
                     name="Heating Weather Curve Zone 1",
                     type="SetATWHeatingCurve1",
                     current_value_fn=lambda device: int(device.data.heating_curve_1),
+                    min_val=0,
+                    max_val=17,
+                )
+            )
+        if DeviceFeatureEnum.NUMBER_ATW_HEATING_CURVE_2 in device.supported_features:
+            customEntities.append(
+                CurveNumberHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.NUMBER_ATW_HEATING_CURVE_2,
+                    name="Heating Weather Curve Zone 2",
+                    type="SetATWHeatingCurve2",
+                    current_value_fn=lambda device: int(device.data.heating_curve_2),
+                    min_val=0,
+                    max_val=17,
+                )
+            )
+        if DeviceFeatureEnum.NUMBER_ATW_HEATING_CURVE_3 in device.supported_features:
+            customEntities.append(
+                CurveNumberHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    deviceFeature=DeviceFeatureEnum.NUMBER_ATW_HEATING_CURVE_3,
+                    name="Heating Weather Curve Zone 3",
+                    type="SetATWHeatingCurve3",
+                    current_value_fn=lambda device: int(device.data.heating_curve_3),
                     min_val=0,
                     max_val=17,
                 )

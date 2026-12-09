@@ -157,10 +157,29 @@ async def async_setup_entry(
 
         if DeviceFeatureEnum.CLIMATE_ATW_ZONE1 in device.supported_features:
             climates.append(
-                ATWZone1ClimateHandler(
+                ATWZoneClimateHandler(
                     hass=hass,
                     coordinator=coordinator,
                     device=device,
+                    zone=1,
+                )
+            )
+        if DeviceFeatureEnum.CLIMATE_ATW_ZONE2 in device.supported_features:
+            climates.append(
+                ATWZoneClimateHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    zone=2,
+                )
+            )
+        if DeviceFeatureEnum.CLIMATE_ATW_ZONE3 in device.supported_features:
+            climates.append(
+                ATWZoneClimateHandler(
+                    hass=hass,
+                    coordinator=coordinator,
+                    device=device,
+                    zone=3,
                 )
             )
 
@@ -424,17 +443,30 @@ class ClimateHandler(TclEntityBase, ClimateEntity):
         await self.coordinator.async_refresh()
 
 
-class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
-    """Climate entity for TCL ATW Heat Pump Zone 1."""
+class ATWZoneClimateHandler(TclEntityBase, ClimateEntity):
+    """Climate entity for TCL ATW Heat Pump Zone."""
 
     def __init__(
         self,
         hass: HomeAssistant,
         coordinator: IotDeviceCoordinator,
         device: Device,
+        zone: int = 1,
     ) -> None:
-        super().__init__(coordinator, "ATWZone1Thermostat", "Thermostat Zone 1", device)
+        super().__init__(
+            coordinator,
+            f"ATWZone{zone}Thermostat",
+            f"Thermostat Zone {zone}",
+            device,
+        )
         self.hass = hass
+        self._zone = zone
+        self._pwr_attr = f"pwr_sw_{zone}"
+        self._pwr_key = f"pwrSw{zone}"
+        self._temp_attr = "current_temperature" if zone == 1 else f"current_temp_{zone}"
+        self._ref_temp_attr = f"temp_room_reference_z{zone}"
+        self._target_temp_attr = f"target_temp_room_z{zone}"
+        self._target_temp_key = f"htEvTGd{zone}"
         self._attr_temperature_unit = UnitOfTemperature.CELSIUS
         self._attr_supported_features = (
             ClimateEntityFeature.TARGET_TEMPERATURE
@@ -455,11 +487,11 @@ class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
     def current_temperature(self) -> float | None:
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
         if self.device and self.device.data:
-            cur_temp = getattr(self.device.data, "current_temperature", 0)
-            if cur_temp > 0:
+            cur_temp = getattr(self.device.data, self._temp_attr, None)
+            if cur_temp is not None and cur_temp > -25.0:
                 return float(cur_temp)
-            ref_temp = getattr(self.device.data, "temp_room_reference_z1", 0)
-            if ref_temp > 0:
+            ref_temp = getattr(self.device.data, self._ref_temp_attr, 0)
+            if ref_temp is not None and ref_temp > 0:
                 return float(ref_temp)
         return None
 
@@ -467,7 +499,7 @@ class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
     def target_temperature(self) -> float | None:
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
         if self.device and self.device.data:
-            return float(getattr(self.device.data, "target_temp_room_z1", 24.0))
+            return float(getattr(self.device.data, self._target_temp_attr, 24.0))
         return 24.0
 
     @property
@@ -475,7 +507,7 @@ class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
         if not self.device or not self.device.data:
             return HVACMode.OFF
-        if getattr(self.device.data, "pwr_sw_1", 0) == 0:
+        if getattr(self.device.data, self._pwr_attr, 0) == 0:
             return HVACMode.OFF
         work_mode = getattr(self.device.data, "work_mode", 1)
         if work_mode == 1:
@@ -495,7 +527,7 @@ class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
         self.device = self.coordinator.get_device_by_id(self.device.device_id)
         if not self.device or not self.device.data:
             return HVACAction.OFF
-        if getattr(self.device.data, "pwr_sw_1", 0) == 0:
+        if getattr(self.device.data, self._pwr_attr, 0) == 0:
             return HVACAction.OFF
         work_mode = getattr(self.device.data, "work_mode", 1)
         if work_mode == 1:
@@ -509,7 +541,7 @@ class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
         if value is None:
             return
         await self.coordinator.get_aws_iot().async_set_desired_state(
-            self.device.device_id, {"htEvTGd1": int(round(value))}
+            self.device.device_id, {self._target_temp_key: int(round(value))}
         )
         await self.coordinator.async_refresh()
         self.async_write_ha_state()
@@ -517,15 +549,15 @@ class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         desired_state = {}
         if hvac_mode == HVACMode.OFF:
-            desired_state["pwrSw1"] = 0
+            desired_state[self._pwr_key] = 0
         elif hvac_mode == HVACMode.HEAT:
-            desired_state["pwrSw1"] = 1
+            desired_state[self._pwr_key] = 1
             desired_state["workMode"] = 1
         elif hvac_mode == HVACMode.COOL:
-            desired_state["pwrSw1"] = 1
+            desired_state[self._pwr_key] = 1
             desired_state["workMode"] = 0
         elif hvac_mode == HVACMode.AUTO:
-            desired_state["pwrSw1"] = 1
+            desired_state[self._pwr_key] = 1
             desired_state["workMode"] = 2
 
         await self.coordinator.get_aws_iot().async_set_desired_state(
@@ -536,15 +568,18 @@ class ATWZone1ClimateHandler(TclEntityBase, ClimateEntity):
 
     async def async_turn_on(self) -> None:
         await self.coordinator.get_aws_iot().async_set_desired_state(
-            self.device.device_id, {"pwrSw1": 1}
+            self.device.device_id, {self._pwr_key: 1}
         )
         await self.coordinator.async_refresh()
         self.async_write_ha_state()
 
     async def async_turn_off(self) -> None:
         await self.coordinator.get_aws_iot().async_set_desired_state(
-            self.device.device_id, {"pwrSw1": 0}
+            self.device.device_id, {self._pwr_key: 0}
         )
         await self.coordinator.async_refresh()
         self.async_write_ha_state()
+
+
+ATWZone1ClimateHandler = ATWZoneClimateHandler
 
