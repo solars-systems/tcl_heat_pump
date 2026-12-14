@@ -3,16 +3,16 @@
 Based on official TCL ATW R290 Heat Pump manual:
 Table of Heating Ambient Temperatures - Target Water Temperatures (Unit: °C).
 
-Note: The TCL Home app and firmware use 0-based curve indexing (0..17):
-- Value 0 = Low Temperature Curve 1 (Underfloor)
-- Value 1 = Low Temperature Curve 2 (Underfloor)
+Note: The TCL Home app and firmware use the following curve indexing (0..17):
+- Value 0 = Disabled
+- Value 1 = Low Temperature Curve 1 (Underfloor)
+- Value 2 = Low Temperature Curve 2 (Underfloor)
 ...
-- Value 7 = Low Temperature Curve 8 (Underfloor)
-- Value 8 = Low Temperature Curve 9 (Custom / Engineering)
+- Value 8 = Low Temperature Curve 8 (Underfloor)
 - Value 9 = High Temperature Curve 1 (Radiators)
 ...
-- Value 15 = High Temperature Curve 7 (Radiators 38-43°C)
-- Value 17 = High Temperature Curve 9 (Custom / Engineering)
+- Value 16 = High Temperature Curve 8 (Radiators)
+- Value 17 = Custom / Engineering
 """
 
 from typing import Any
@@ -196,6 +196,16 @@ def _build_high_temp_curve(
 HEATING_CURVES: dict[int, dict[str, Any]] = {
     0: {
         "id": 0,
+        "curve_number": 0,
+        "name": "Disabled",
+        "label": "Disabled",
+        "emitter": "Disabled",
+        "min_water": None,
+        "max_water": None,
+        "points": {},
+    },
+    1: {
+        "id": 1,
         "curve_number": 1,
         "name": "Curve 1 Underfloor (32°C - 38°C)",
         "label": "Low Temp 1 (Floor 32-38°C)",
@@ -204,8 +214,8 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 38,
         "points": _build_low_temp_curve_1(),
     },
-    1: {
-        "id": 1,
+    2: {
+        "id": 2,
         "curve_number": 2,
         "name": "Curve 2 Underfloor (31°C - 37°C)",
         "label": "Low Temp 2 (Floor 31-37°C)",
@@ -214,8 +224,8 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 37,
         "points": _build_low_temp_curve_2(),
     },
-    2: {
-        "id": 2,
+    3: {
+        "id": 3,
         "curve_number": 3,
         "name": "Curve 3 Underfloor (29°C - 36°C)",
         "label": "Low Temp 3 (Floor 29-36°C)",
@@ -224,8 +234,8 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 36,
         "points": _build_low_temp_curve_3(),
     },
-    3: {
-        "id": 3,
+    4: {
+        "id": 4,
         "curve_number": 4,
         "name": "Curve 4 Underfloor (28°C - 35°C)",
         "label": "Low Temp 4 (Floor 28-35°C)",
@@ -234,8 +244,8 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 35,
         "points": _build_low_temp_curve_4(),
     },
-    4: {
-        "id": 4,
+    5: {
+        "id": 5,
         "curve_number": 5,
         "name": "Curve 5 Underfloor (27°C - 34°C)",
         "label": "Low Temp 5 (Floor 27-34°C)",
@@ -244,8 +254,8 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 34,
         "points": _build_low_temp_curve_5(),
     },
-    5: {
-        "id": 5,
+    6: {
+        "id": 6,
         "curve_number": 6,
         "name": "Curve 6 Underfloor (26°C - 32°C)",
         "label": "Low Temp 6 (Floor 26-32°C)",
@@ -254,8 +264,8 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 32,
         "points": _build_low_temp_curve_6(),
     },
-    6: {
-        "id": 6,
+    7: {
+        "id": 7,
         "curve_number": 7,
         "name": "Curve 7 Underfloor (25°C - 31°C)",
         "label": "Low Temp 7 (Floor 25-31°C)",
@@ -264,8 +274,8 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "max_water": 31,
         "points": _build_low_temp_curve_7(),
     },
-    7: {
-        "id": 7,
+    8: {
+        "id": 8,
         "curve_number": 8,
         "name": "Curve 8 Underfloor (24°C - 29°C)",
         "label": "Low Temp 8 (Floor 24-29°C)",
@@ -273,16 +283,6 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
         "min_water": 24,
         "max_water": 29,
         "points": _build_low_temp_curve_8(),
-    },
-    8: {
-        "id": 8,
-        "curve_number": 9,
-        "name": "Curve 9 Underfloor (Custom / Engineering)",
-        "label": "Low Temp 9 (Engineering Custom)",
-        "emitter": "Underfloor (Low Temp)",
-        "min_water": None,
-        "max_water": None,
-        "points": {},
     },
     9: {
         "id": 9,
@@ -367,9 +367,9 @@ HEATING_CURVES: dict[int, dict[str, Any]] = {
     17: {
         "id": 17,
         "curve_number": 9,
-        "name": "Curve 9 Radiators (Custom / Engineering)",
-        "label": "High Temp 9 (Engineering Custom)",
-        "emitter": "Radiators (High Temp)",
+        "name": "Custom / Engineering",
+        "label": "Custom / Engineering",
+        "emitter": "Custom",
         "min_water": None,
         "max_water": None,
         "points": {},
